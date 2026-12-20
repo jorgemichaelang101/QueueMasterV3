@@ -131,4 +131,22 @@ describe('Magic Wand Queue Engine', () => {
     const unique = new Set(allAssigned);
     expect(unique.size).toBe(8);
   });
+
+  it('counts partner and opponent history symmetrically across match history', () => {
+    const history: Match[] = [
+      { id: 'h1', teamA: ['p1', 'p2'], teamB: ['p3', 'p4'] },
+      { id: 'h2', teamA: ['p3', 'p4'], teamB: ['p2', 'p1'] },
+      { id: 'h3', teamA: ['p1', 'p3'], teamB: ['p2', 'p4'] },
+    ];
+
+    expect(countPartnerHistory('p1', 'p2', history)).toBe(2);
+    expect(countPartnerHistory('p2', 'p1', history)).toBe(2);
+    expect(countPartnerHistory('p1', 'p3', history)).toBe(1);
+    expect(countPartnerHistory('p1', 'p4', history)).toBe(0);
+
+    // Opponent count only matters when players were on opposite sides
+    expect(countOpponentHistory('p1', 'p3', history)).toBe(2);
+    expect(countOpponentHistory('p3', 'p1', history)).toBe(2);
+    expect(countOpponentHistory('p1', 'p2', history)).toBe(1);
+  });
 });
